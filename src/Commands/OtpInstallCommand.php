@@ -23,7 +23,7 @@ class OtpInstallCommand extends Command
      */
     public function handle(): void
     {
-        $channels = base_path('channels');
+        $channels = dirname(__DIR__,2)."\channels";
         $app = app_path('Channels');
         $otpLogger = storage_path('logs/otp.log');
 

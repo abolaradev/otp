@@ -1,8 +1,8 @@
 <?php
 
-use App\Channels\LogChannel;
-use App\Channels\MailChannel;
-use App\Channels\SmsIrChannel;
+use App\Otp\Channels\LogChannel;
+use App\Otp\Channels\MailChannel;
+use App\Otp\Channels\SmsIrChannel;
 
 return [
 

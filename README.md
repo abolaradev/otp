@@ -21,13 +21,7 @@ A simple and flexible Laravel package for generating, sending, storing, and veri
 Install the package using Composer:
 
 ```bash
-composer require abolaradev/otp
-```
-
-Publish the package configuration:
-
-```bash
-php artisan vendor:publish --tag='otp-config'
+composer require abolaradev/otp -W
 ```
 
 Install the built-in OTP channels and logger:
@@ -36,11 +30,16 @@ Install the built-in OTP channels and logger:
 php artisan otp:install
 ```
 
-The `otp:install` command installs the built-in channel classes into your application and creates:
+Running the `otp:install` command performs the following steps:
 
-```text
-storage/logs/otp.log
-```
+1. **Publishes package resources**, including:
+   - Configuration file to `config/otp.php`
+   - Assets to `public/vendor/otp`
+   - Language files to `lang/vendor/otp`
+
+2. **Installs the built-in OTP channels** (SMS, Mail, and Log) into `app/Otp/Channels`.
+
+3. **Creates the OTP log file** at `storage/logs/otp.log`.
 
 You only need to register the `otp` logger in `config/logging.php`:
 
@@ -351,12 +350,6 @@ try {
 
 ### Customizing Exception Messages
 
-Publish the language files:
-
-```bash
-php artisan vendor:publish --tag='otp-lang'
-```
-
 Language files are available under:
 
 ```text
@@ -371,12 +364,6 @@ $e->getTranslatedMessage(locale: 'fa');
 ```
 
 # OTP Timer
-
-Publish the required assets:
-
-```bash
-php artisan vendor:publish --tag='otp-assets'
-```
 
 Get the remaining OTP TTL:
 

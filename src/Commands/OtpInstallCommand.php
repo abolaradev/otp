@@ -2,6 +2,7 @@
 
 namespace Abolaradev\Otp\Commands;
 
+use Abolaradev\Otp\Services\OtpLogger;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
@@ -63,11 +64,7 @@ class OtpInstallCommand extends Command
         });
 
         $this->components->task('Creating OTP log file', function () {
-            $otpLogger = storage_path('logs/otp.log');
-
-            File::ensureDirectoryExists(dirname($otpLogger));
-
-            File::put($otpLogger, '');
+            OtpLogger::create();
         });
 
         $this->newLine();

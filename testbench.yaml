@@ -31,3 +31,14 @@ workbench:
     - from: storage
       to: workbench/storage
       reverse: true
+      
+    - from: config
+      to: workbench/config
+      reverse: true
+
+    - from: resources/dist
+      to: public/vendor/otp
+
+    - from: public
+      to: workbench/public
+      reverse: true

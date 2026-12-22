@@ -39,19 +39,7 @@ Running the `otp:install` command performs the following steps:
 
 2. **Installs the built-in OTP channels** (SMS, Mail, and Log) into `app/Otp/Channels`.
 
-3. **Creates the OTP log file** at `storage/logs/otp.log`.
-
-You only need to register the `otp` logger in `config/logging.php`:
-
-```php
-'channels' => [
-    'otp' => [
-        'driver' => 'single',
-        'path' => storage_path('logs/otp.log'),
-        'level' => env('LOG_LEVEL', 'debug'),
-    ],
-],
-```
+3. **Creates the OTP log file** at `storage/logs/otp.log` and register the `otp` logger in `config/logging.php`.
 
 ## Configuration
 
@@ -300,6 +288,85 @@ You can also make your custom channel the default:
 ```php
 'default' => env('OTP_DEFAULT_CHANNEL', 'mysms'),
 ```
+
+
+## Middleware
+
+The OTP package provides a dedicated middleware to protect OTP verification pages from unauthorized direct access.
+
+This middleware ensures that users can only access an OTP verification page if an OTP has already been successfully issued to them.
+
+In other words, users cannot directly navigate to a verification page unless an OTP has been sent as part of the corresponding verification process.
+
+You can apply this middleware using either the `otp()` route macro or Laravel's standard `middleware()` method.
+
+### Using the `otp()` Route Macro
+
+```php
+Route::livewire('/verify', 'pages::auth.user.verify')
+    ->name('verify')
+    ->otp('user-login');
+
+// Admin verification
+Route::livewire('/admin/verify', 'pages::auth.admin.verify')
+    ->name('verify-2')
+    ->otp('admin-login');
+```
+
+### Using the Standard Middleware Method
+
+Alternatively, you can use Laravel's built-in `middleware()` method:
+
+```php
+Route::livewire('/verify', 'pages::auth.user.verify')
+    ->name('verify')
+    ->middleware('otp:user-login');
+```
+
+### Purpose Parameter
+
+The `purpose` parameter identifies a specific OTP verification flow.
+
+**Important:** The purpose specified in the verification middleware must match the purpose used when issuing the OTP.
+
+For example, if you issue an OTP using:
+
+```php
+Otp::to($phone)
+    ->purpose('user-login')
+    ->dispatch();
+```
+
+Your verification route must use the same purpose:
+
+```php
+Route::livewire('/verify', 'pages::auth.user.verify')
+    ->otp('user-login');
+```
+
+Examples of different purposes:
+
+- `user-login`: Used for user authentication.
+- `admin-login`: Used for administrator authentication.
+
+This separation ensures that an OTP issued for one purpose cannot authorize access to a verification page configured for another purpose.
+
+### Unauthorized Access
+
+If a user attempts to access a protected OTP verification page without a valid OTP issuance associated with the specified purpose, the middleware denies access and returns an HTTP **404 Not Found** response.
+
+This helps prevent unauthorized users from directly accessing verification pages and avoids unnecessarily disclosing the availability of the OTP verification process.
+
+### Default Purpose
+
+If no purpose is provided, the middleware uses the default purpose defined in the package configuration:
+
+```php
+'token_purpose' => 'default',
+```
+
+Make sure that the purpose used when issuing the OTP matches the purpose configured for the verification route.
+
 
 # Rate Limiting
 

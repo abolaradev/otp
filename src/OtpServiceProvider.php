@@ -9,6 +9,7 @@ use Abolaradev\Otp\Events\TokenReceived;
 use Abolaradev\Otp\Listeners\SendTokenToRecipient;
 use Abolaradev\Otp\Listeners\VerifyToken;
 use Abolaradev\Otp\Services\OtpLogger;
+use Abolaradev\Otp\Services\OtpMiddlewareManager;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -34,6 +35,9 @@ class OtpServiceProvider extends ServiceProvider
     {
         // Register the OTP log channel.
         OtpLogger::register();
+
+        // Apply the OTP middleware alias and route macro.
+        OtpMiddlewareManager::apply();
 
         // Register listeners for OTP token generation and verification events.
         Event::listen(TokenGenerated::class, SendTokenToRecipient::class);

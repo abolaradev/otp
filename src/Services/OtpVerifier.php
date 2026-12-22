@@ -7,6 +7,8 @@ use Abolaradev\Otp\Exceptions\OtpInvalidTokenException;
 use Abolaradev\Otp\Traits\HasTokenCacher;
 use Abolaradev\Otp\Traits\HasTokenHasher;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Session;
 
 class OtpVerifier
 {
@@ -46,5 +48,6 @@ class OtpVerifier
         }
 
         Cache::forget($this->getCachedTokenKey());
+        Session::forget('otp');
     }
 }

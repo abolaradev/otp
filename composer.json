@@ -17,6 +17,7 @@
     ],
     "require": {
         "php": "^8.2",
+        "abolaradev/package-manager": "^1.1",
         "illuminate/contracts": "^11.0||^12.0||^13.0",
         "illuminate/support": "^12.0||^13.0",
         "ipe/smsir-php": "^1.0",
@@ -34,8 +35,7 @@
         "psr-4": {
             "Abolaradev\\Otp\\": "src/",
             "Abolaradev\\Otp\\Database\\Factories\\": "database/factories/"
-        },
-        "files":["src/helpers/helpers.php"]
+        }
     },
     "autoload-dev": {
         "psr-4": {
@@ -77,6 +77,12 @@
             }
         }
     },
+      "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/abolaradev/package-manager"
+        }
+    ],
     "minimum-stability": "dev",
     "prefer-stable": true
 }

@@ -7,6 +7,7 @@ use Abolaradev\Otp\DTOs\OtpDetails;
 use Abolaradev\Otp\Services\OtpStorage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Session;
 
 class OtpNotification extends Notification
 {
@@ -47,6 +48,11 @@ class OtpNotification extends Notification
      */
     public function afterSending(object $notifiable, string $channel, mixed $response): void
     {
-         (new OtpStorage($this->otpDetails))->storeToken();
+        (new OtpStorage($this->otpDetails))->storeToken();
+
+        Session::put(
+            key: 'otp',
+            value: $this->otpDetails->getRecipient()
+        );
     }
 }

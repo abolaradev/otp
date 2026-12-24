@@ -1,72 +1,63 @@
-document.addEventListener('alpine:init',()=>{
-    Alpine.data('timer',()=>({
-        
-    }))
-});
+/**
+ * Register the OTP timer as an Alpine.js component.
+ *
+ * The component is registered immediately when Alpine is already available,
+ * or through the `alpine:init` event when Alpine has not been initialized yet.
+ */
+function registerTimerComponent() {
+    if (window.Alpine) {
+        window.Alpine.data('timer', ({ ttl = 0, secondsOnly = false })=> ({
+            ttl: Number(ttl),
+            secondsOnly,
+            interval: null,
 
-// document.addEventListener('alpine:init', () => {
-//     Alpine.data('timer', ({ ttl }) => ({
-//         // Initial countdown duration.
-//         ttl: Number(ttl),
+            init() {
+                clearInterval(this.interval);
 
-//         // Display only seconds instead of minutes and seconds.
-//         secondsOnly: false,
+                if (this.ttl <= 0) {
+                    this.$el.textContent = '';
+                    return;
+                }
 
-//         // Interval reference used to manage the countdown.
-//         interval: null,
+                this.updateTimerText();
 
-//         /**
-//          * Initialize the timer component.
-//          */
-//         init() {
-//             this.secondsOnly = this.$el.hasAttribute('secondsOnly');
+                this.interval = setInterval(() => {
+                    this.ttl = Math.max(0, this.ttl - 1);
+                    this.$el.dataset.ttl = this.ttl;
 
-//             this.startTimer();
-//         },
+                    if (this.ttl <= 0) {
+                        clearInterval(this.interval);
+                        this.interval = null;
+                        this.$el.textContent = '';
+                        return;
+                    }
 
-//         /**
-//          * Start or restart the countdown timer.
-//          */
-//         startTimer() {
-//             clearInterval(this.interval);
+                    this.updateTimerText();
+                }, 1000);
+            },
 
-//             this.interval = setInterval(() => {
-//                 if (this.ttl <= 0) {
-//                     this.stopTimer();
-//                     this.$el.textContent = '';
-//                     return;
-//                 }
+            updateTimerText() {
+                const minutes = Math.floor(this.ttl / 60);
+                const seconds = this.ttl % 60;
 
-//                 this.updateTimerText();
-//                 this.ttl--;
-//             }, 1000);
-//         },
+                this.$el.textContent = this.secondsOnly
+                    ? this.ttl
+                    : String(minutes).padStart(2, '0')
+                        + ':' + String(seconds).padStart(2, '0');
+            },
 
-//         /**
-//          * Stop the countdown timer and clear its interval.
-//          */
-//         stopTimer() {
-//             clearInterval(this.interval);
-//             this.interval = null;
-//         },
+            destroy() {
+                clearInterval(this.interval);
+                this.interval = null;
+            },
+        }));
+    }
+}
 
-//         /**
-//          * Update the timer display based on the remaining time.
-//          */
-//         updateTimerText() {
-//             const minutes = Math.floor(this.ttl / 60);
-//             const seconds = this.ttl % 60;
+// Register the component when Alpine is initialized.
+document.addEventListener('alpine:init', registerTimerComponent);
 
-//             this.$el.textContent = this.secondsOnly
-//                 ? this.ttl
-//                 : String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
-//         },
-
-//         /**
-//          * Clean up the timer when the component is destroyed.
-//          */
-//         destroy() {
-//             this.stopTimer();
-//         }
-//     }));
-// });
+// Register immediately if Alpine has already been initialized.
+if (window.Alpine) {
+    registerTimerComponent();
+}

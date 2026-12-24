@@ -2,7 +2,7 @@
 @aware(['secondsOnly' => false])
 
 <span {{ $attributes->class(['']) }}  
-    x-data='timer({ ttl:{{ $ttl }} , secondsOnly:{{ $secondsOnly }} })' 
+    x-data='timer({ ttl:{{ $ttl }} , secondsOnly: {{ $secondsOnly ? 'true' : 'false' }} })' 
     x-cloak></span>
 
 @assets

@@ -1,10 +1,9 @@
 @props(['ttl'])
-@aware(['secondsOnly'])
+@aware(['secondsOnly' => false])
 
-<span {{ $attributes->merge([
-    'class' => '',
-    'data-ttl' => $ttl
-]) }}  x-data='timer' x-cloak wire:ignore></span>
+<span {{ $attributes->class(['']) }}  
+    x-data='timer({ ttl:{{ $ttl }} , secondsOnly:{{ $secondsOnly }} })' 
+    x-cloak></span>
 
 @assets
     <script src="{{ asset('vendor/otp/js/otp-timer.js') }}"></script>
